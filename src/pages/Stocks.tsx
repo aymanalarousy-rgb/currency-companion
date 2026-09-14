@@ -5,7 +5,8 @@ import { useAdMobBanner } from "@/hooks/useAdMob";
 import { REWARD_AD_IDS } from "@/services/admob";
 import { TOP_STOCKS } from "@/data/topStocks";
 import { formatBigUsd, formatPrice } from "@/lib/format";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { TrendingDown, TrendingUp, Calculator as CalculatorIcon } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export const Stocks = () => {
   useAdMobBanner("bottom", 2);
@@ -18,6 +19,14 @@ export const Stocks = () => {
       />
 
       <main className="px-4 py-4 space-y-3">
+        <Link
+          to="/stocks-calculator"
+          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-primary/10 text-primary font-semibold text-sm hover:bg-primary/20 transition-colors"
+        >
+          <CalculatorIcon className="w-4 h-4" />
+          حاسبة الأسهم
+        </Link>
+
         <RewardGate
           adUnitId={REWARD_AD_IDS.stocks}
           title="شاهد إعلاناً لفتح قسم الأسهم"

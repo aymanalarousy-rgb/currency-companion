@@ -131,6 +131,8 @@ export const REWARD_AD_IDS = {
   calculator: 'ca-app-pub-4980157773430355/8145266636',
   stocks: 'ca-app-pub-4980157773430355/8721907165',
   crypto: 'ca-app-pub-4980157773430355/1250611259',
+  cryptoCalculator: 'ca-app-pub-4980157773430355/6821668953',
+  stocksCalculator: 'ca-app-pub-4980157773430355/9639403983',
 } as const;
 
 const REWARD_AD_ID = REWARD_AD_IDS.calculator;

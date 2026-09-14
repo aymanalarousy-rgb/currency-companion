@@ -9,6 +9,8 @@ import { Admin } from "./pages/Admin";
 import { Calculator } from "./pages/Calculator";
 import { Stocks } from "./pages/Stocks";
 import { Crypto } from "./pages/Crypto";
+import { CryptoCalculator } from "./pages/CryptoCalculator";
+import { StockCalculator } from "./pages/StockCalculator";
 import NotFound from "./pages/NotFound";
 import { PrivacyPolicy } from "./pages/PrivacyPolicy";
 import { useAdMobInit, useAdMobPageTracker } from "./hooks/useAdMob";
@@ -36,6 +38,8 @@ const App = () => (
           <Route path="/calculator" element={<Calculator />} />
           <Route path="/stocks" element={<Stocks />} />
           <Route path="/crypto" element={<Crypto />} />
+          <Route path="/crypto-calculator" element={<CryptoCalculator />} />
+          <Route path="/stocks-calculator" element={<StockCalculator />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
