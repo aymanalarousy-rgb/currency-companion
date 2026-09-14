@@ -39,7 +39,7 @@ const App = () => (
           <Route path="/stocks" element={<Stocks />} />
           <Route path="/crypto" element={<Crypto />} />
           <Route path="/crypto-calculator" element={<CryptoCalculator />} />
-          <Route path="/stocks-calculator" element={<StockCalculator />} />final
+          <Route path="/stocks-calculator" element={<StockCalculator />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
