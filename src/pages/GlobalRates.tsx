@@ -21,6 +21,12 @@ export const GlobalRates = () => {
 
 
       <main className="px-4 py-4">
+        {error && (
+          <div className="text-center py-4 mb-4 bg-destructive/10 rounded-lg">
+            <p className="text-destructive text-sm">{error}</p>
+          </div>
+        )}
+
         <div className="space-y-3">
           {rates.slice(0, 3).map((currency, index) => (
             <GlobalCurrencyCard
