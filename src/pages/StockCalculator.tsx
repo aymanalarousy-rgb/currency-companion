@@ -13,6 +13,7 @@ export const StockCalculator = () => {
 
   const [amount, setAmount] = useState("");
   const [selectedSymbol, setSelectedSymbol] = useState("");
+  const [mode, setMode] = useState<"toMoney" | "toQty">("toMoney");
 
   const activeSymbol = selectedSymbol || TOP_STOCKS[0].symbol;
   const active = TOP_STOCKS.find((s) => s.symbol === activeSymbol);
@@ -20,11 +21,13 @@ export const StockCalculator = () => {
   const result = useMemo(() => {
     const num = parseFloat(amount);
     if (!num || !active) return null;
-    return (num * active.price).toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  }, [amount, active]);
+    if (mode === "toMoney")
+      return "$" + (num * active.price).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    return (num / active.price).toLocaleString("en-US", { maximumFractionDigits: 6 }) + " سهم";
+  }, [amount, active, mode]);
 
   return (
     <div className="min-h-screen bg-background pb-24" dir="rtl">

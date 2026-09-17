@@ -14,6 +14,7 @@ export const CryptoCalculator = () => {
 
   const [amount, setAmount] = useState("");
   const [selectedId, setSelectedId] = useState("");
+  const [mode, setMode] = useState<"toMoney" | "toQty">("toMoney");
 
   const activeId = selectedId || assets[0]?.id || "";
   const active = assets.find((a) => a.id === activeId);
@@ -21,11 +22,13 @@ export const CryptoCalculator = () => {
   const result = useMemo(() => {
     const num = parseFloat(amount);
     if (!num || !active) return null;
-    return (num * active.price).toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  }, [amount, active]);
+    if (mode === "toMoney")
+      return "$" + (num * active.price).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    return (num / active.price).toLocaleString("en-US", { maximumFractionDigits: 8 }) + " " + active.symbol;
+  }, [amount, active, mode]);
 
   return (
     <div className="min-h-screen bg-background pb-24" dir="rtl">

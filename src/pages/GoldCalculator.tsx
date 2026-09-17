@@ -16,6 +16,7 @@ export const GoldCalculator = () => {
 
   const [grams, setGrams] = useState("");
   const [selectedId, setSelectedId] = useState("");
+  const [mode, setMode] = useState<"toMoney" | "toWeight">("toMoney");
 
   const activeId = selectedId || all[0]?.id || "";
   const active = all.find((a) => a.id === activeId);
@@ -23,8 +24,9 @@ export const GoldCalculator = () => {
   const result = useMemo(() => {
     const num = parseFloat(grams);
     if (!num || !active) return null;
-    return formatLyd(num * active.rate);
-  }, [grams, active]);
+    if (mode === "toMoney") return formatLyd(num * active.rate) + " د.ل";
+    return (num / active.rate).toLocaleString("en-US", { maximumFractionDigits: 6 }) + " جرام";
+  }, [grams, active, mode]);
 
   return (
     <div className="min-h-screen bg-background pb-24" dir="rtl">
