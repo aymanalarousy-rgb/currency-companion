@@ -61,12 +61,29 @@ export const GoldCalculator = () => {
                 </select>
               </div>
 
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-secondary/60">
+                <button
+                  onClick={() => { setMode("toMoney"); setGrams(""); }}
+                  className={`py-2 rounded-lg text-sm font-medium transition-colors ${mode === "toMoney" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+                >
+                  جرام ← دينار
+                </button>
+                <button
+                  onClick={() => { setMode("toWeight"); setGrams(""); }}
+                  className={`py-2 rounded-lg text-sm font-medium transition-colors ${mode === "toWeight" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+                >
+                  دينار ← جرام
+                </button>
+              </div>
+
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">الوزن (جرام)</label>
+                <label className="text-sm font-medium text-foreground">
+                  {mode === "toMoney" ? "الوزن (جرام)" : "المبلغ (د.ل)"}
+                </label>
                 <Input
                   type="number"
                   inputMode="decimal"
-                  placeholder="أدخل الوزن بالجرام..."
+                  placeholder={mode === "toMoney" ? "أدخل الوزن بالجرام..." : "أدخل المبلغ بالدينار..."}
                   value={grams}
                   onChange={(e) => setGrams(e.target.value)}
                   className="text-lg py-6 rounded-xl text-center"
@@ -75,8 +92,10 @@ export const GoldCalculator = () => {
 
               {result !== null && (
                 <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-2xl p-6 text-center space-y-2">
-                  <p className="text-sm text-muted-foreground">القيمة بالدينار الليبي</p>
-                  <p className="text-3xl font-bold text-primary">{result} د.ل</p>
+                  <p className="text-sm text-muted-foreground">
+                    {mode === "toMoney" ? "القيمة بالدينار الليبي" : "الوزن الذي يمكنك شراءه"}
+                  </p>
+                  <p className="text-3xl font-bold text-primary">{result}</p>
                   {active && (
                     <p className="text-xs text-muted-foreground">
                       سعر الجرام: {formatLyd(active.rate)} د.ل

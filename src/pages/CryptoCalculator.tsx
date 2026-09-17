@@ -63,14 +63,29 @@ export const CryptoCalculator = () => {
                 </select>
               </div>
 
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-secondary/60">
+                <button
+                  onClick={() => { setMode("toMoney"); setAmount(""); }}
+                  className={`py-2 rounded-lg text-sm font-medium transition-colors ${mode === "toMoney" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+                >
+                  كمية ← دولار
+                </button>
+                <button
+                  onClick={() => { setMode("toQty"); setAmount(""); }}
+                  className={`py-2 rounded-lg text-sm font-medium transition-colors ${mode === "toQty" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+                >
+                  دولار ← كمية
+                </button>
+              </div>
+
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground">
-                  الكمية ({active?.symbol ?? ""})
+                  {mode === "toMoney" ? `الكمية (${active?.symbol ?? ""})` : "المبلغ ($)"}
                 </label>
                 <Input
                   type="number"
                   inputMode="decimal"
-                  placeholder="أدخل الكمية..."
+                  placeholder={mode === "toMoney" ? "أدخل الكمية..." : "أدخل المبلغ بالدولار..."}
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   className="text-lg py-6 rounded-xl text-center"
@@ -79,8 +94,10 @@ export const CryptoCalculator = () => {
 
               {result !== null && (
                 <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-2xl p-6 text-center space-y-2">
-                  <p className="text-sm text-muted-foreground">القيمة بالدولار الأمريكي</p>
-                  <p className="text-3xl font-bold text-primary">${result}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {mode === "toMoney" ? "القيمة بالدولار الأمريكي" : "الكمية التي يمكنك شراءها"}
+                  </p>
+                  <p className="text-3xl font-bold text-primary">{result}</p>
                   {active && (
                     <p className="text-xs text-muted-foreground">
                       سعر الوحدة: ${formatPrice(active.price)}
