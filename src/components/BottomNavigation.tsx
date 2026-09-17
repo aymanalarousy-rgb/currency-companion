@@ -1,4 +1,4 @@
-import { Globe, Store, Calculator, LineChart, Bitcoin } from "lucide-react";
+import { Globe, Store, Calculator, LineChart, Bitcoin, Gem } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 export const BottomNavigation = () => {
@@ -17,6 +17,12 @@ export const BottomNavigation = () => {
       label: "السوق المحلي",
       icon: Store,
       path: "/local",
+    },
+    {
+      id: "gold",
+      label: "الذهب والفضة",
+      icon: Gem,
+      path: "/gold",
     },
     {
       id: "stocks",

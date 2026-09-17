@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1789647079588,
+      "tag": "0000_create_gold_silver_rates",
+      "breakpoints": true
+    }
+  ]
+}
