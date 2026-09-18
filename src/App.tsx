@@ -13,6 +13,7 @@ import { CryptoCalculator } from "./pages/CryptoCalculator";
 import { StockCalculator } from "./pages/StockCalculator";
 import { GoldSilver } from "./pages/GoldSilver";
 import { GoldCalculator } from "./pages/GoldCalculator";
+import { GlobalCalculator } from "./pages/GlobalCalculator";
 import NotFound from "./pages/NotFound";
 import { PrivacyPolicy } from "./pages/PrivacyPolicy";
 import { useAdMobInit, useAdMobPageTracker } from "./hooks/useAdMob";
@@ -40,6 +41,7 @@ const App = () => (
           <Route path="/calculator" element={<Calculator />} />
           <Route path="/gold" element={<GoldSilver />} />
           <Route path="/gold-calculator" element={<GoldCalculator />} />
+          <Route path="/global-calculator" element={<GlobalCalculator />} />
           <Route path="/stocks" element={<Stocks />} />
           <Route path="/crypto" element={<Crypto />} />
           <Route path="/crypto-calculator" element={<CryptoCalculator />} />

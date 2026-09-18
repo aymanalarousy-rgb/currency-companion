@@ -135,6 +135,7 @@ export const REWARD_AD_IDS = {
   stocksCalculator: 'ca-app-pub-4980157773430355/9639403983',
   goldSilver: 'ca-app-pub-4980157773430355/1784627985',
   goldCalculator: 'ca-app-pub-4980157773430355/7103211304',
+  globalCalculator: 'ca-app-pub-4980157773430355/5723816496',
 } as const;
 
 const REWARD_AD_ID = REWARD_AD_IDS.calculator;
