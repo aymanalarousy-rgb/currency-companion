@@ -3,6 +3,8 @@ import { GlobalCurrencyCard } from "@/components/GlobalCurrencyCard";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { useAdMobBanner } from "@/hooks/useAdMob";
 import { useGlobalRates } from "@/hooks/useGlobalRates";
+import { Link } from "react-router-dom";
+import { Calculator } from "lucide-react";
 
 export const GlobalRates = () => {
   const { rates, isLoading, error, lastUpdate, refresh } = useGlobalRates();
