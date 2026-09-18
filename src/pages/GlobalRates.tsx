@@ -23,6 +23,14 @@ export const GlobalRates = () => {
 
 
       <main className="px-4 py-4">
+        <Link
+          to="/global-calculator"
+          className="flex items-center justify-center gap-2 w-full py-3 mb-4 rounded-xl bg-primary text-primary-foreground font-semibold text-sm"
+        >
+          <Calculator className="w-4 h-4" />
+          حاسبة الأسعار العالمية
+        </Link>
+
         {error && (
           <div className="text-center py-4 mb-4 bg-destructive/10 rounded-lg">
             <p className="text-destructive text-sm">{error}</p>
