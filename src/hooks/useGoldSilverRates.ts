@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { collection, getDocs, query, orderBy } from "firebase/firestore";
+import { db } from "@/integrations/firebase/config";
 
 export interface MetalRate {
   id: string;
@@ -35,17 +37,61 @@ export const useGoldSilverRates = () => {
   useEffect(() => {
     let cancelled = false;
 
+    // Emergency fallback: Firebase Firestore collection "gold_silver"
+    const loadFromFirebase = async () => {
+      try {
+        const snap = await getDocs(query(collection(db, "gold_silver"), orderBy("order", "asc")));
+        if (cancelled) return;
+        let last = new Date().toLocaleString("ar-LY");
+        const rows: MetalRate[] = snap.docs.map((d) => {
+          const x = d.data() as Record<string, any>;
+          if (x.updatedAt?.toDate) last = x.updatedAt.toDate().toLocaleString("ar-LY");
+          const category = x.category || "gold";
+          return {
+            id: d.id,
+            name: x.name || "",
+            nameAr: x.nameAr || "",
+            rate: Number(x.rate) || 0,
+            change: Number(x.change) || 0,
+            icon: x.icon || (category === "gold" ? "🟨" : "⚪️"),
+            category,
+          };
+        });
+        if (!rows.length) throw new Error("no firebase data");
+        setState({
+          gold: rows.filter((r) => r.category === "gold"),
+          silver: rows.filter((r) => r.category !== "gold"),
+          all: rows,
+          lastUpdate: last,
+          loading: false,
+          error: null,
+        });
+      } catch (err) {
+        console.error("Gold/silver Firebase fallback failed:", err);
+        if (cancelled) return;
+        setState((prev) => ({ ...prev, loading: false, error: "فشل في تحميل البيانات" }));
+      }
+    };
+
     const load = async () => {
-      const { data, error } = await supabase
-        .from("gold_silver_rates")
-        .select("*")
-        .order("sort_order", { ascending: true });
+      let data: any[] | null = null;
+      let error: unknown = null;
+      try {
+        const res = await supabase
+          .from("gold_silver_rates")
+          .select("*")
+          .order("sort_order", { ascending: true });
+        data = res.data;
+        error = res.error;
+      } catch (e) {
+        error = e;
+      }
 
       if (cancelled) return;
 
-      if (error || !data) {
-        console.error("Error fetching gold/silver rates:", error);
-        setState((prev) => ({ ...prev, loading: false, error: "فشل في تحميل البيانات" }));
+      if (error || !data || data.length === 0) {
+        if (error) console.error("Error fetching gold/silver rates:", error);
+        await loadFromFirebase();
         return;
       }
 
