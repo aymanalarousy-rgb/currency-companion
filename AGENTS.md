@@ -1,5 +1,6 @@
 # Architecture rules
 
-- Local market and gold/silver hooks subscribe directly to their separate Firestore collections with `onSnapshot`, so unavailable Cloud requests cannot block rates or live updates.
+- Lovable Cloud is primary for local market and gold/silver rates; Firebase remains the emergency fallback.
 - Local market display uses ordered canonical documents sorted numerically; ignore unordered legacy aliases to keep the eight-rate display without duplicates or mixed-type sorting errors.
 - Update Firestore documents with field masks to preserve labels, categories, ordering, and other display metadata when changing prices.
+- Stock quotes come from the `fetch-stock-prices` Lovable Cloud function and are cached on the device; the stock list and calculator share `useStockRates` so prices stay consistent.

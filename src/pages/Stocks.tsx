@@ -3,19 +3,28 @@ import { BottomNavigation } from "@/components/BottomNavigation";
 import { RewardGate } from "@/components/RewardGate";
 import { useAdMobBanner } from "@/hooks/useAdMob";
 import { REWARD_AD_IDS } from "@/services/admob";
-import { TOP_STOCKS } from "@/data/topStocks";
-import { formatBigUsd, formatPrice } from "@/lib/format";
-import { TrendingDown, TrendingUp, Calculator as CalculatorIcon } from "lucide-react";
+import { useStockRates } from "@/hooks/useStockRates";
+import { formatMarketCap, formatStockPrice } from "@/lib/format";
+import { RefreshCw, TrendingDown, TrendingUp, Calculator as CalculatorIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export const Stocks = () => {
   useAdMobBanner("bottom", 2);
+  const { stocks, source, lastUpdate, loading, refreshing, delayed, refresh } = useStockRates();
+
+  const statusMessage = loading && source !== "snapshot"
+    ? "جاري تحديث أسعار السوق..."
+    : source === "live"
+      ? `${delayed ? "أسعار السوق متأخرة نحو 15 دقيقة" : "أسعار السوق الحالية"}${lastUpdate ? ` • آخر تحديث: ${lastUpdate}` : ""}`
+      : source === "cache"
+        ? `تعذر التحديث الآن؛ تظهر آخر أسعار محفوظة${lastUpdate ? ` من ${lastUpdate}` : ""}`
+        : "تعذر تحميل الأسعار الحالية؛ القيم المعروضة لقطة استرشادية قديمة";
 
   return (
     <div className="min-h-screen bg-background pb-24" dir="rtl">
       <Header
         title="أسهم أكبر الشركات"
-        subtitle="أكبر الشركات في العالم والقيمة السوقية"
+        subtitle="أسعار السوق والقيمة السوقية لأكبر الشركات"
       />
 
       <main className="px-4 py-4 space-y-3">
@@ -33,7 +42,20 @@ export const Stocks = () => {
           description="لعرض أسهم أكبر الشركات في العالم، يرجى مشاهدة إعلان قصير. شكراً لدعمك للتطبيق."
         >
           <>
-            {TOP_STOCKS.map((s, index) => {
+            <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-secondary/50 border border-border">
+              <p className="text-xs text-muted-foreground leading-5">{statusMessage}</p>
+              <button
+                type="button"
+                onClick={refresh}
+                disabled={refreshing}
+                aria-label="تحديث أسعار الأسهم"
+                className="shrink-0 p-2 rounded-lg bg-primary/10 text-primary disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+              </button>
+            </div>
+
+            {stocks.map((s, index) => {
               const isPositive = s.change > 0;
               return (
                 <div
@@ -50,7 +72,7 @@ export const Stocks = () => {
                       </div>
                     </div>
                     <div className="text-left shrink-0">
-                      <p className="font-bold text-foreground">${formatPrice(s.price)}</p>
+                      <p className="font-bold text-foreground">{formatStockPrice(s.price, s.currency)}</p>
                       <p
                         className={`text-xs flex items-center gap-1 justify-end ${
                           isPositive ? "text-success" : "text-destructive"
@@ -68,7 +90,7 @@ export const Stocks = () => {
                   <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
                     <span className="text-xs text-muted-foreground">القيمة السوقية</span>
                     <span className="text-xs font-medium text-foreground">
-                      {formatBigUsd(s.marketCap)}
+                      {formatMarketCap(s.marketCap, s.currency)}
                     </span>
                   </div>
                 </div>
@@ -77,7 +99,7 @@ export const Stocks = () => {
 
             <div className="p-4 rounded-lg bg-secondary/50 border border-border">
               <p className="text-xs text-muted-foreground text-center">
-                📢 بيانات الأسهم استرشادية لأكبر الشركات عالمياً
+                📢 الأسعار للاسترشاد وقد تتأخر عن التداول الفوري
               </p>
             </div>
           </>

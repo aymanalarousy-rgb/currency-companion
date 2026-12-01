@@ -4,36 +4,41 @@ import { BottomNavigation } from "@/components/BottomNavigation";
 import { RewardGate } from "@/components/RewardGate";
 import { useAdMobBanner } from "@/hooks/useAdMob";
 import { REWARD_AD_IDS } from "@/services/admob";
-import { TOP_STOCKS } from "@/data/topStocks";
-import { formatPrice } from "@/lib/format";
+import { useStockRates } from "@/hooks/useStockRates";
+import { formatStockPrice } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 
 export const StockCalculator = () => {
   useAdMobBanner("bottom", 2);
+  const { stocks, source, lastUpdate, loading } = useStockRates();
 
   const [amount, setAmount] = useState("");
   const [selectedSymbol, setSelectedSymbol] = useState("");
   const [mode, setMode] = useState<"toMoney" | "toQty">("toMoney");
 
-  const activeSymbol = selectedSymbol || TOP_STOCKS[0].symbol;
-  const active = TOP_STOCKS.find((s) => s.symbol === activeSymbol);
+  const activeSymbol = selectedSymbol || stocks[0]?.symbol || "";
+  const active = stocks.find((s) => s.symbol === activeSymbol) ?? stocks[0];
 
   const result = useMemo(() => {
     const num = parseFloat(amount);
     if (!num || !active) return null;
-    if (mode === "toMoney")
-      return "$" + (num * active.price).toLocaleString("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
+    if (mode === "toMoney") return formatStockPrice(num * active.price, active.currency);
     return (num / active.price).toLocaleString("en-US", { maximumFractionDigits: 6 }) + " سهم";
   }, [amount, active, mode]);
+
+  const statusMessage = loading && source !== "snapshot"
+    ? "جاري تحديث الأسعار المستخدمة في الحاسبة..."
+    : source === "live"
+      ? `تستخدم الحاسبة آخر أسعار محدثة${lastUpdate ? ` من ${lastUpdate}` : ""}`
+      : source === "cache"
+        ? "تستخدم الحاسبة آخر أسعار محفوظة بسبب تعذر التحديث"
+        : "تستخدم الحاسبة لقطة استرشادية قديمة بسبب تعذر تحميل الأسعار";
 
   return (
     <div className="min-h-screen bg-background pb-24" dir="rtl">
       <Header
         title="حاسبة الأسهم"
-        subtitle="احسب قيمة أسهمك بالدولار الأمريكي"
+        subtitle="احسب قيمة أسهمك بعملة السهم"
       />
 
       <main className="px-4 py-4 space-y-4">
@@ -50,9 +55,9 @@ export const StockCalculator = () => {
                 onChange={(e) => setSelectedSymbol(e.target.value)}
                 className="w-full rounded-xl border border-border bg-card text-foreground px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
               >
-                {TOP_STOCKS.map((s) => (
+                {stocks.map((s) => (
                   <option key={s.symbol} value={s.symbol}>
-                    {s.nameAr} ({s.symbol}) — ${formatPrice(s.price)}
+                    {s.nameAr} ({s.symbol}) — {formatStockPrice(s.price, s.currency)}
                   </option>
                 ))}
               </select>
@@ -63,24 +68,24 @@ export const StockCalculator = () => {
                 onClick={() => { setMode("toMoney"); setAmount(""); }}
                 className={`py-2 rounded-lg text-sm font-medium transition-colors ${mode === "toMoney" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
               >
-                أسهم ← دولار
+                أسهم ← نقد
               </button>
               <button
                 onClick={() => { setMode("toQty"); setAmount(""); }}
                 className={`py-2 rounded-lg text-sm font-medium transition-colors ${mode === "toQty" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
               >
-                دولار ← أسهم
+                نقد ← أسهم
               </button>
             </div>
 
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">
-                {mode === "toMoney" ? "عدد الأسهم" : "المبلغ ($)"}
+                {mode === "toMoney" ? "عدد الأسهم" : `المبلغ (${active?.currency ?? "USD"})`}
               </label>
               <Input
                 type="number"
                 inputMode="decimal"
-                placeholder={mode === "toMoney" ? "أدخل عدد الأسهم..." : "أدخل المبلغ بالدولار..."}
+                placeholder={mode === "toMoney" ? "أدخل عدد الأسهم..." : "أدخل المبلغ..."}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 className="text-lg py-6 rounded-xl text-center"
@@ -90,12 +95,12 @@ export const StockCalculator = () => {
             {result !== null && (
               <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-2xl p-6 text-center space-y-2">
                 <p className="text-sm text-muted-foreground">
-                  {mode === "toMoney" ? "القيمة بالدولار الأمريكي" : "الأسهم التي يمكنك شراءها"}
+                  {mode === "toMoney" ? "القيمة النقدية" : "الأسهم التي يمكنك شراءها"}
                 </p>
                 <p className="text-3xl font-bold text-primary">{result}</p>
                 {active && (
                   <p className="text-xs text-muted-foreground">
-                    سعر السهم: ${formatPrice(active.price)}
+                    سعر السهم: {formatStockPrice(active.price, active.currency)}
                   </p>
                 )}
               </div>
@@ -114,9 +119,7 @@ export const StockCalculator = () => {
             </div>
 
             <div className="p-4 rounded-lg bg-secondary/50 border border-border">
-              <p className="text-xs text-muted-foreground text-center">
-                📢 بيانات الأسهم استرشادية لأكبر الشركات عالمياً
-              </p>
+              <p className="text-xs text-muted-foreground text-center">{statusMessage}</p>
             </div>
           </div>
         </RewardGate>

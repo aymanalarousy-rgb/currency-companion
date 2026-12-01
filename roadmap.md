@@ -1,5 +1,5 @@
 # Tasks
 
-- [x] Restore complete Firebase display fields and synchronize the latest supplied local and metal prices; preserve Vodafone.
-- [x] Switch both rate sections and their calculators to Firebase live subscriptions.
-- [x] Verify both sections display their real Firebase prices.
+- [x] Apply Plan 1- to Lovable Cloud only, preserve Vodafone, and refresh timestamps.
+- [x] Replace fixed stock prices with refreshed quotes in the stock list and calculator.
+- [x] Verify rate values, stock quotes, fallback behavior, and preview.
