@@ -1,31 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { StockAsset, TOP_STOCKS } from "@/data/topStocks";
+import { StockAsset } from "@/data/topStocks";
+import { selectStockQuotes } from "@/lib/stockQuotes";
 
-const CACHE_KEY = "stock_rates_cache";
+// Old caches could contain hardcoded snapshot rows mixed with real quotes.
+const CACHE_KEY = "stock_rates_cache_v2";
 const REFRESH_INTERVAL = 10 * 60 * 1000;
 
-export type StockRateSource = "live" | "cache" | "snapshot";
+export type StockRateSource = "live" | "cache" | "unavailable";
 
 interface CachedStocks {
   stocks: StockAsset[];
   lastUpdate: string;
 }
 
-interface StockQuote {
-  symbol: string;
-  price: number;
-  change: number;
-  marketCap: number;
-  currency: string;
-  delayed: boolean;
-}
-
 const readCache = (): CachedStocks | null => {
   try {
     const parsed = JSON.parse(localStorage.getItem(CACHE_KEY) || "null") as CachedStocks | null;
-    if (!parsed || !Array.isArray(parsed.stocks) || !parsed.stocks.length) return null;
-    return parsed;
+    if (!parsed || typeof parsed.lastUpdate !== "string") return null;
+    const stocks = selectStockQuotes(parsed.stocks);
+    return stocks.length ? { stocks, lastUpdate: parsed.lastUpdate } : null;
   } catch {
     return null;
   }
@@ -41,8 +35,8 @@ const writeCache = (cache: CachedStocks) => {
 
 export function useStockRates() {
   const [initialCache] = useState<CachedStocks | null>(() => readCache());
-  const [stocks, setStocks] = useState<StockAsset[]>(initialCache?.stocks ?? TOP_STOCKS);
-  const [source, setSource] = useState<StockRateSource>(initialCache ? "cache" : "snapshot");
+  const [stocks, setStocks] = useState<StockAsset[]>(initialCache?.stocks ?? []);
+  const [source, setSource] = useState<StockRateSource>(initialCache ? "cache" : "unavailable");
   const [lastUpdate, setLastUpdate] = useState(initialCache?.lastUpdate ?? "");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -56,24 +50,8 @@ export function useStockRates() {
       const { data, error } = await supabase.functions.invoke("fetch-stock-prices");
       if (error) throw error;
 
-      const quotes = (data?.quotes ?? []) as StockQuote[];
-      const quotesBySymbol = new Map(quotes.map((quote) => [quote.symbol, quote]));
-      let received = 0;
-
-      const next = TOP_STOCKS.map((stock) => {
-        const quote = quotesBySymbol.get(stock.symbol);
-        if (!quote || !Number.isFinite(quote.price) || quote.price <= 0) return stock;
-        received += 1;
-        return {
-          ...stock,
-          price: quote.price,
-          change: quote.change,
-          marketCap: quote.marketCap,
-          currency: quote.currency,
-        };
-      });
-
-      if (!received) throw new Error("No stock quotes returned");
+      const next = selectStockQuotes(data?.quotes);
+      if (!next.length) throw new Error("No stock quotes returned");
 
       const updateLabel = new Date().toLocaleString("ar-LY", {
         dateStyle: "short",
@@ -82,7 +60,7 @@ export function useStockRates() {
       setStocks(next);
       setLastUpdate(updateLabel);
       setSource("live");
-      setDelayed(quotes.some((quote) => quote.delayed));
+      setDelayed(data.quotes.some((quote: { delayed?: boolean }) => quote.delayed));
       writeCache({ stocks: next, lastUpdate: updateLabel });
     } catch (error) {
       console.error("Failed to load stock prices:", error);
@@ -92,9 +70,9 @@ export function useStockRates() {
         setLastUpdate(cached.lastUpdate);
         setSource("cache");
       } else {
-        setStocks(TOP_STOCKS);
+        setStocks([]);
         setLastUpdate("");
-        setSource("snapshot");
+        setSource("unavailable");
       }
     } finally {
       setLoading(false);

@@ -7,10 +7,12 @@ import { REWARD_AD_IDS } from "@/services/admob";
 import { useStockRates } from "@/hooks/useStockRates";
 import { formatStockPrice } from "@/lib/format";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { RefreshCw } from "lucide-react";
 
 export const StockCalculator = () => {
   useAdMobBanner("bottom", 2);
-  const { stocks, source, lastUpdate, loading } = useStockRates();
+  const { stocks, source, lastUpdate, loading, refreshing, refresh } = useStockRates();
 
   const [amount, setAmount] = useState("");
   const [selectedSymbol, setSelectedSymbol] = useState("");
@@ -26,13 +28,13 @@ export const StockCalculator = () => {
     return (num / active.price).toLocaleString("en-US", { maximumFractionDigits: 6 }) + " سهم";
   }, [amount, active, mode]);
 
-  const statusMessage = loading && source !== "snapshot"
+  const statusMessage = loading
     ? "جاري تحديث الأسعار المستخدمة في الحاسبة..."
     : source === "live"
       ? `تستخدم الحاسبة آخر أسعار محدثة${lastUpdate ? ` من ${lastUpdate}` : ""}`
       : source === "cache"
         ? "تستخدم الحاسبة آخر أسعار محفوظة بسبب تعذر التحديث"
-        : "تستخدم الحاسبة لقطة استرشادية قديمة بسبب تعذر تحميل الأسعار";
+        : "تعذر تحميل أسعار الأسهم؛ الحاسبة غير متاحة حتى وصول الأسعار.";
 
   return (
     <div className="min-h-screen bg-background pb-24" dir="rtl">
@@ -51,10 +53,12 @@ export const StockCalculator = () => {
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">اختر السهم</label>
               <select
+                disabled={!stocks.length}
                 value={activeSymbol}
                 onChange={(e) => setSelectedSymbol(e.target.value)}
                 className="w-full rounded-xl border border-border bg-card text-foreground px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
               >
+                {!stocks.length && <option value="">الأسعار غير متاحة</option>}
                 {stocks.map((s) => (
                   <option key={s.symbol} value={s.symbol}>
                     {s.nameAr} ({s.symbol}) — {formatStockPrice(s.price, s.currency)}
@@ -83,6 +87,7 @@ export const StockCalculator = () => {
                 {mode === "toMoney" ? "عدد الأسهم" : `المبلغ (${active?.currency ?? "USD"})`}
               </label>
               <Input
+                disabled={!active}
                 type="number"
                 inputMode="decimal"
                 placeholder={mode === "toMoney" ? "أدخل عدد الأسهم..." : "أدخل المبلغ..."}
@@ -118,8 +123,11 @@ export const StockCalculator = () => {
               ))}
             </div>
 
-            <div className="p-4 rounded-lg bg-secondary/50 border border-border">
+            <div className="p-4 rounded-lg bg-secondary/50 border border-border flex items-center gap-3">
               <p className="text-xs text-muted-foreground text-center">{statusMessage}</p>
+              <Button variant="ghost" size="icon" onClick={refresh} disabled={loading || refreshing} aria-label="تحديث أسعار الأسهم" className="shrink-0">
+                <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+              </Button>
             </div>
           </div>
         </RewardGate>

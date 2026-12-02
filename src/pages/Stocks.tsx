@@ -7,18 +7,19 @@ import { useStockRates } from "@/hooks/useStockRates";
 import { formatMarketCap, formatStockPrice } from "@/lib/format";
 import { RefreshCw, TrendingDown, TrendingUp, Calculator as CalculatorIcon } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
 export const Stocks = () => {
   useAdMobBanner("bottom", 2);
   const { stocks, source, lastUpdate, loading, refreshing, delayed, refresh } = useStockRates();
 
-  const statusMessage = loading && source !== "snapshot"
+  const statusMessage = loading
     ? "جاري تحديث أسعار السوق..."
     : source === "live"
-      ? `${delayed ? "أسعار السوق متأخرة نحو 15 دقيقة" : "أسعار السوق الحالية"}${lastUpdate ? ` • آخر تحديث: ${lastUpdate}` : ""}`
+      ? `TradingView • آخر أسعار الجلسة العادية${delayed ? " (قد تتأخر)" : ""}${lastUpdate ? ` • آخر جلب: ${lastUpdate}` : ""}`
       : source === "cache"
         ? `تعذر التحديث الآن؛ تظهر آخر أسعار محفوظة${lastUpdate ? ` من ${lastUpdate}` : ""}`
-        : "تعذر تحميل الأسعار الحالية؛ القيم المعروضة لقطة استرشادية قديمة";
+        : "تعذر تحميل أسعار الأسهم؛ لا توجد أسعار محفوظة. حاول التحديث مجدداً.";
 
   return (
     <div className="min-h-screen bg-background pb-24" dir="rtl">
@@ -44,15 +45,17 @@ export const Stocks = () => {
           <>
             <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-secondary/50 border border-border">
               <p className="text-xs text-muted-foreground leading-5">{statusMessage}</p>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={refresh}
-                disabled={refreshing}
+                disabled={refreshing || loading}
                 aria-label="تحديث أسعار الأسهم"
                 className="shrink-0 p-2 rounded-lg bg-primary/10 text-primary disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
-              </button>
+              </Button>
             </div>
 
             {stocks.map((s, index) => {
