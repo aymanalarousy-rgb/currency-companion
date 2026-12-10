@@ -113,7 +113,7 @@ export const useLocalMarketRates = () => {
         id: row.id,
         name: row.name,
         nameAr: row.name_ar,
-        rate: Number(row.rate) || 0,
+        rate: Number(row.rate_exact ?? row.rate) || 0,
         change: Number(row.change) || 0,
         flag: row.flag,
         category: row.category as CurrencyRate["category"],

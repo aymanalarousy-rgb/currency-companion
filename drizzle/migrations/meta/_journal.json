@@ -8,6 +8,13 @@
       "when": 1789647079588,
       "tag": "0000_create_gold_silver_rates",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796904482456,
+      "tag": "0001_add_local_market_rate_exact",
+      "breakpoints": true
     }
   ]
 }

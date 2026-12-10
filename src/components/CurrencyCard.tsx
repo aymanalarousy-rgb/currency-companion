@@ -52,7 +52,10 @@ export const CurrencyCard = ({ currency, index }: CurrencyCardProps) => {
         <div className="text-left">
           <div className="flex items-center gap-2 justify-end">
             <span className="text-lg font-bold text-foreground">
-              {currency.rate.toFixed(2)}
+              {currency.rate.toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 3,
+              })}
             </span>
             <span className="text-xs text-muted-foreground">
               د.ل
